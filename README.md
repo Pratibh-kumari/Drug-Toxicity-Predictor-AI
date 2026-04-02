@@ -1,149 +1,122 @@
-# 💊 Drug Toxicity Prediction
+# 💊 Drug Toxicity Predictor AI
 ### CodeCure Biohackathon — Track A
 
 ---
 
-## 🎯 Problem Statement
-Drug development frequently fails due to unexpected toxicity. This project builds an ML model that predicts potential drug toxicity using chemical structure and molecular descriptor data, and interprets which molecular properties contribute most strongly to toxicity risk.
+## 🎯 Present Project Overview
+This project predicts compound toxicity from SMILES using machine learning on molecular fingerprints + descriptors.
+
+Current implementation includes:
+- ✅ Data preprocessing from Tox21
+- ✅ Multi-model toxicity training (Random Forest, XGBoost, Logistic Regression)
+- ✅ SHAP-based feature importance analysis
+- ✅ Streamlit interface for new-compound prediction
+- ✅ Optional molecular-property visualizations
+
+---
+
+## 🌐 Deployment Link
+**Live App:** [Drug Toxicity Predictor AI](https://your-deploy-link-here)
+
+**Local App:** [http://localhost:8501](http://localhost:8501)
+
+> Replace `https://your-deploy-link-here` with your final deployed URL (for example, Streamlit Community Cloud link).
 
 ---
 
 ## 🗂️ Project Structure
 
 ```
-drug_toxicity_project/
-│
-├── 1_data_preprocessing.py   # Load Tox21, generate fingerprints & descriptors
-├── 2_model_training.py       # Train RF, XGBoost, LR — SHAP explainability
-├── 3_app.py                  # Streamlit prediction interface
-├── 4_visualizations.py       # EDA & result visualizations
-├── requirements.txt          # All dependencies
-└── README.md                 # This file
+iit_BHU/
+├── 1_data_preprocessing.py   # Build fingerprints/descriptors from tox21.csv
+├── 2_model_training.py       # Train models + evaluation + SHAP
+├── 3_app.py                  # Streamlit UI (Predict + About)
+├── 4_visualizations.py       # Optional EDA/relationship visualizations
+├── requirements.txt
+└── README.md
 ```
 
 ---
 
 ## 📦 Dataset
+**Primary dataset:** Tox21  
+Download: https://www.kaggle.com/datasets/epicskills/tox21-dataset
 
-**Primary: Tox21**
-- Download: https://www.kaggle.com/datasets/epicskills/tox21-dataset
-- ~12,000 chemical compounds with 12 toxicity endpoints
-- Place `tox21.csv` in the project root
+Place `tox21.csv` in the project root.
 
-**Toxicity Endpoints available:**
-- NR-AR, NR-AR-LBD, NR-AhR, NR-Aromatase, NR-ER, NR-ER-LBD
-- NR-PPAR-gamma, SR-ARE, SR-ATAD5, SR-HSE, SR-MMP, SR-p53
+Default training target in this project: `NR-AR` (binary toxicity endpoint).
 
 ---
 
-## 🚀 How to Run
+## 🚀 Run Workflow
 
-### 1. Install dependencies
+### 1) Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Preprocess data
+### 2) Preprocess data
 ```bash
 python 1_data_preprocessing.py
 ```
-> Generates `X_features.csv`, `y_labels.csv`, `smiles_valid.csv`
+Generates:
+- `X_features.csv`
+- `y_labels.csv`
+- `smiles_valid.csv`
 
-### 3. Train models
+### 3) Train models + SHAP
 ```bash
 python 2_model_training.py
 ```
-> Generates `best_model.pkl`, ROC curves, SHAP plots, confusion matrix
+Generates:
+- `best_model.pkl`
+- `roc_curves.png`
+- `confusion_matrix.png`
+- `shap_summary.png`
+- `shap_bar.png`
+- `top_features.csv`
 
-### 4. Launch the app
+### 4) Launch prediction app
 ```bash
 streamlit run 3_app.py
 ```
-> Opens a browser with the interactive toxicity predictor
 
 ---
 
 ## 🧠 ML Pipeline
-
-```
-SMILES String
-    ↓
-RDKit Parsing
-    ↓
-Morgan Fingerprints (2048 bits, ECFP4)  +  RDKit Descriptors (200 features)
-    ↓
-Feature Matrix (2248 features)
-    ↓
-Train/Test Split (80/20, stratified)
-    ↓
-Random Forest  |  XGBoost  |  Logistic Regression
-    ↓
-Best Model Selection (ROC-AUC)
-    ↓
-SHAP Explainability → Top Molecular Features
-    ↓
-Streamlit Prediction App
-```
+SMILES → RDKit parsing → Morgan FP (2048) + RDKit descriptors → feature matrix → train/test split → model comparison → best model → SHAP interpretation → Streamlit prediction.
 
 ---
 
-## 📊 Key Results
-
-| Model              | ROC-AUC | Accuracy | F1 Score |
-|--------------------|---------|----------|----------|
-| Random Forest      | ~0.85   | ~0.82    | ~0.72    |
-| XGBoost            | ~0.87   | ~0.83    | ~0.74    |
-| Logistic Regression| ~0.78   | ~0.76    | ~0.65    |
-
-*(Results vary by toxicity endpoint)*
-
----
-
-## 🔍 Key Molecular Features (via SHAP)
-
-Top features linked to toxicity risk:
-- **MolLogP** — lipophilicity
-- **TPSA** — polar surface area
-- **NumAromaticRings** — aromaticity
-- **MolWt** — molecular weight
-- **Morgan FP bits** — structural substructures
+## 📊 Current Outputs in This Repo
+- Model: `best_model.pkl`
+- Evaluation: `roc_curves.png`, `confusion_matrix.png`
+- Explainability: `shap_summary.png`, `shap_bar.png`, `top_features.csv`
+- Optional visualizations: `endpoint_distribution.png`, `molecular_properties.png`
 
 ---
 
 ## 🖥️ App Features
-
-- Input any SMILES string
-- Predicts TOXIC / NON-TOXIC with confidence score
-- Visualizes molecular structure
-- Shows Lipinski drug-likeness properties
-- Pre-loaded example molecules
-
----
-
-## 📁 Output Files
-
-| File | Description |
-|------|-------------|
-| `best_model.pkl` | Trained model |
-| `roc_curves.png` | ROC comparison |
-| `shap_summary.png` | SHAP beeswarm |
-| `shap_bar.png` | Feature importance bar |
-| `confusion_matrix.png` | CM for best model |
-| `performance_dashboard.png` | 4-panel summary |
-| `top_features.csv` | Top SHAP features |
+- Predict toxicity from SMILES input
+- Confidence/risk score + threshold display
+- Molecule structure rendering
+- Lipinski-related property table
+- Expanded example molecules to reduce typing errors
+- About page with short model description
+- Dark-mode friendly UI styling
 
 ---
 
 ## 🛠️ Tech Stack
-
-- **RDKit** — molecular processing
-- **Scikit-learn** — ML models
-- **XGBoost** — gradient boosting
-- **SHAP** — model explainability
-- **Streamlit** — prediction interface
-- **Matplotlib / Seaborn** — visualizations
+- RDKit
+- scikit-learn
+- XGBoost
+- SHAP
+- Streamlit
+- Pandas / NumPy
+- Matplotlib / Seaborn
 
 ---
 
-## 👥 Team
-CodeCure Biohackathon 2025 | Track A
+## 👤 Author
+**Pratibha Kumari**
